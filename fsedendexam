@@ -1,0 +1,61 @@
+package com.klef.fsad.exam;
+import jakarta.persistence.*;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
+import java.util.Date;
+@Entity
+@Table(name = "inventory")
+class Inventory {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+    private String name;
+    private String description;
+    @Temporal(TemporalType.DATE)
+    private Date date;
+    private String status;
+    public Inventory() {}
+    public Inventory(String name, String description, Date date, String status) {
+        this.name = name;
+        this.description = description;
+        this.date = date;
+        this.status = status;
+    }
+    public int getId() {
+        return id;
+    }
+}
+public class ClientDemo {
+    public static void main(String[] args) {
+        SessionFactory factory = new Configuration()
+                .configure() // reads hibernate.cfg.xml
+                .addAnnotatedClass(Inventory.class)
+                .buildSessionFactory();
+        Session session = factory.openSession();
+        try {
+            session.beginTransaction();
+            Inventory inv = new Inventory(
+                    "Mobile",
+                    "Samsung Phone",
+                    new Date(),
+                    "Available"
+            );
+            session.save(inv);
+            session.getTransaction().commit();
+            System.out.println("Inserted ID: " + inv.getId());
+            session.beginTransaction();
+            Inventory obj = session.get(Inventory.class, inv.getId());
+            if (obj != null) {
+                session.delete(obj);
+                System.out.println("Record Deleted Successfully");
+            } else {
+                System.out.println("Record Not Found");
+            }
+            session.getTransaction().commit();
+        } finally {
+            session.close();
+            factory.close();
+        }
+    }
+}
